@@ -33,13 +33,16 @@ An end-to-end commercial analytics solution built on the **Google Analytics 4 (G
 
 Raw nested GA4 event tables (`bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`) were extracted, validated, and modeled in **BigQuery SQL** into a **Fact Constellation** schema and imported into a **Power BI Project (PBIP / TMDL)** semantic model.
 
-```mermaid
-flowchart LR
-    A["GA4 BigQuery Public Dataset<br/>events_* (92 Days)"] --> B["BigQuery SQL Modeling<br/>Staging · Canonical Orders · Sessions"]
-    B --> C["Fact Constellation Model<br/>16 Tables · 20 1:M Relationships"]
-    C --> D["72 Governed DAX Measures<br/>Shapley · Funnels · Basket · DQ"]
-    D --> E["Power BI Report (PBIP/PBIR)<br/>5 Pages + Diagnostics Bookmark"]
-    D --> F["Interactive Web Dashboard<br/>dashboard/index.html"]
+```GA4 BigQuery Public Dataset (events_*, 92 Days)
+   │
+   ▼
+BigQuery SQL Modeling (Staging · Canonical Orders · Sessions)
+   │
+   ▼
+Fact Constellation Semantic Model (16 Tables · 20 1:M Relationships · 72 Governed DAX Measures)
+   │
+   ├──▶ Power BI Report (PBIP/PBIR · 5 Pages + Diagnostics Bookmark)
+   └──▶ Interactive Web Dashboard (GitHub Pages · dashboard/index.html)
 ```
 
 - **16 Tables:** 4 Fact tables (`fact_sessions`, `fact_orders`, `fact_order_items`, `fact_cart_sessions_67d`), 1 Data Quality table (`dq_daily_purchase_coverage`), 9 Dimension tables (including role-playing `dim_session_date`, `dim_order_date`, `dim_cart_date_67d`, and disconnected comparison period selectors `dim_compare_period_a/b`), plus a dedicated `_Measures` table.
