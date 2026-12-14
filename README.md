@@ -5,7 +5,7 @@
 ![GA4](https://img.shields.io/badge/Data%20Source-GA4%20Public%20Dataset-E37400?logo=googleanalytics&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-Analytics%20%26%20Decomposition-3776AB?logo=python&logoColor=white)
 
-> **Interactive Web Dashboard:** Open [`dashboard/index.html`](dashboard/index.html) locally — or enable **GitHub Pages** (`Settings → Pages → Deploy from branch`) to view the live interactive dashboard at `https://<your-username>.github.io/<repo-name>/dashboard/`.
+> 🚀 **Live Interactive Web Dashboard:** [**Click here to open the Interactive Dashboard**](https://chithienchungiscoming.github.io/google-merchandise-ecommerce-analytics/dashboard/) *(hosted via GitHub Pages — opens directly in your browser with interactive charts & Power BI gallery)*
 
 ---
 
@@ -50,28 +50,24 @@ flowchart LR
 
 ## Interactive Power BI Report Preview
 
-The Power BI report is organized into **5 pages** (with a display-only bookmark toggle on Page 2 for deep-dive diagnostics).
+The Power BI report is organized into **4 core analytical views** (plus a clean entry screen and a display-only bookmark toggle on the Commercial & Journey page for deep-dive diagnostics).
 
-### 1. Navigation Home
-Clean entry screen providing direct navigation across all four analytical views.
-![Navigation Home](assets/screenshots/01_navigation_home.png)
-
-### 2. Executive Overview
+### 1. Executive Overview
 Core commercial KPIs paired with a 13-complete-week Revenue & Identified CVR trend highlighting peak holiday performance (`W06: $59K`) and the late-January tracking anomaly (`W13`).
 ![Executive Overview](assets/screenshots/02_executive_overview.png)
 
-### 3. Commercial Performance & Conversion Journey
+### 2. Commercial Performance & Conversion Journey
 - **Default View:** Ordered **Shapley Revenue Driver Bridge** (`Dec 2020 → Jan 2021`) isolating Sessions, Identified CVR, Orders per Purchasing Session, and AOV contributions alongside the 92-day sequential conversion funnel.
 ![Commercial & Journey — Default](assets/screenshots/03_commercial_journey_default.png)
 
 - **Diagnostics View (Bookmark Toggle):** 67-day Cart Sensitivity (`View → Cart → Checkout → Purchase`), Open Checkout Event Presence (`Shipping` vs `Payment`), and 92-day Daily Purchase Event ID Coverage.
 ![Commercial & Journey — Diagnostics](assets/screenshots/04_commercial_journey_diagnostics.png)
 
-### 4. Traffic Composition & Visitor Segments
+### 3. Traffic Composition & Visitor Segments
 Side-by-side comparison of **Identified CVR** and **Revenue per Session** across all 6 `Device × Visitor Type` segments (with low-volume flagging for Tablet), monthly revenue contribution, and funnel stage efficiency.
 ![Traffic & Segments](assets/screenshots/05_traffic_segments.png)
 
-### 5. Product, Category & Basket Economics
+### 4. Product, Category & Basket Economics
 Category revenue & order penetration, Top 5 SKUs, fixed 92-day **Pareto concentration** (`Top 20% = 65.50%`), basket size distribution (`1 / 2 / 3+` distinct items), and monthly Returning AOV divergence between Desktop and Mobile.
 ![Product & Basket](assets/screenshots/06_product_basket.png)
 
@@ -157,4 +153,4 @@ To preserve analytical integrity, dataset boundaries are explicitly documented r
 2. **Open in Power BI Desktop:**
    - Open [`powerbi/Google Merchandise Store - Commercial Analytics.pbip`](powerbi/Google%20Merchandise%20Store%20-%20Commercial%20Analytics.pbip) in Power BI Desktop (`2.153+` with PBIP/PBIR enabled).
    - Go to **Transform data → Edit parameters**, update `p_DataFolder` to your local exported CSV directory, and click **Refresh**.
-3. **Interactive HTML Dashboard:** Open [`dashboard/index.html`](dashboard/index.html) directly in any browser or enable **GitHub Pages** on your repository to host it live.
+3. **Interactive Web Dashboard:** Open the live dashboard directly in any browser at [**https://chithienchungiscoming.github.io/google-merchandise-ecommerce-analytics/dashboard/**](https://chithienchungiscoming.github.io/google-merchandise-ecommerce-analytics/dashboard/).
