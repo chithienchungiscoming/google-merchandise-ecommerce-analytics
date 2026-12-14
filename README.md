@@ -5,7 +5,7 @@
 ![GA4](https://img.shields.io/badge/Data%20Source-GA4%20Public%20Dataset-E37400?logo=googleanalytics&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-Analytics%20%26%20Decomposition-3776AB?logo=python&logoColor=white)
 
-> 🚀 **Live Interactive Web Dashboard:** [**Click here to open the Interactive Dashboard**](https://chithienchungiscoming.github.io/google-merchandise-ecommerce-analytics/dashboard/) *(hosted via GitHub Pages — opens directly in your browser with interactive charts & Power BI gallery)*
+> 🚀 [**Live Web Dashboard**](https://chithienchungiscoming.github.io/google-merchandise-ecommerce-analytics/dashboard/)
 
 ---
 
