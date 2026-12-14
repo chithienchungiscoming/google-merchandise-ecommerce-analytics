@@ -1,0 +1,19 @@
+# Local data exports (do not redistribute raw/processed GA4 data)
+data/
+
+# Power BI local cache, binaries, and backups
+*.pbix
+*.pbit
+*.zip
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Secrets & environment
+.env
+*credentials*.json

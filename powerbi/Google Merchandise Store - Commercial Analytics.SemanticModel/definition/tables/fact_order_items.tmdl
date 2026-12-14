@@ -1,0 +1,177 @@
+table fact_order_items
+	lineageTag: d4c27794-bbfd-5d5c-b6ed-33a0825f9778
+
+	column order_key
+		dataType: string
+		isHidden
+		lineageTag: 0bd01a4f-d194-597e-b127-13d6d21e5e85
+		summarizeBy: none
+		sourceColumn: order_key
+
+	column order_item_key
+		dataType: string
+		isHidden
+		lineageTag: 48868211-6825-56bf-a140-eea1fdc4398a
+		summarizeBy: none
+		sourceColumn: order_item_key
+
+	column item_offset
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0e1b5a81-4b95-5366-997f-1a0e527749cf
+		summarizeBy: none
+		sourceColumn: item_offset
+
+	column session_key
+		dataType: string
+		isHidden
+		lineageTag: 1a0518b6-4229-5fe8-b069-60a7d4312fed
+		summarizeBy: none
+		sourceColumn: session_key
+
+	column user_pseudo_id
+		dataType: string
+		lineageTag: 816697a7-0c8a-55d9-b0f1-56dcf2707f3f
+		summarizeBy: none
+		sourceColumn: user_pseudo_id
+
+	column order_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1f3d0a2e-5309-5fe2-8fbb-997efc6ebf67
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column first_observed_session_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 2ae5acf6-0e31-540b-89c0-ee7498b833ed
+		summarizeBy: none
+		sourceColumn: first_observed_session_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column device_key
+		dataType: string
+		isHidden
+		lineageTag: 463e2367-916f-520d-a5f4-cfb775b2c159
+		summarizeBy: none
+		sourceColumn: device_key
+
+	column visitor_type_key
+		dataType: string
+		isHidden
+		lineageTag: 6534a12a-3311-5847-9761-0d80b65c9aae
+		summarizeBy: none
+		sourceColumn: visitor_type_key
+
+	column basket_bucket_key
+		dataType: string
+		isHidden
+		lineageTag: 7eccbd8e-82b0-5037-9355-290aa21ceb6a
+		summarizeBy: none
+		sourceColumn: basket_bucket_key
+
+	column product_key
+		dataType: string
+		isHidden
+		lineageTag: 0a010231-7a77-5c69-a6b8-39f5030d9a12
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column recorded_category_key
+		dataType: string
+		isHidden
+		lineageTag: 9264d91e-42f6-59d9-97eb-debec4725c30
+		summarizeBy: none
+		sourceColumn: recorded_category_key
+
+	column raw_item_id
+		dataType: string
+		lineageTag: 0a06acc5-3708-540a-955b-2915be7f9cd9
+		summarizeBy: none
+		sourceColumn: raw_item_id
+
+	column raw_item_name
+		dataType: string
+		lineageTag: 0f292c00-b67e-5632-8a7d-19c2a260fded
+		summarizeBy: none
+		sourceColumn: raw_item_name
+
+	column raw_item_category
+		dataType: string
+		lineageTag: 9df79d8e-80f7-5613-889e-80b3c9eef47d
+		summarizeBy: none
+		sourceColumn: raw_item_category
+
+	column raw_item_brand
+		dataType: string
+		lineageTag: 3d2f228f-21d5-55dc-8ec7-a33e6385dc88
+		summarizeBy: none
+		sourceColumn: raw_item_brand
+
+	column raw_item_variant
+		dataType: string
+		lineageTag: 0bac0703-a6d8-53de-96ab-e2672917b8e3
+		summarizeBy: none
+		sourceColumn: raw_item_variant
+
+	column quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4e56fe5a-6ad6-522a-a123-569d60ccc224
+		summarizeBy: none
+		sourceColumn: quantity
+
+	column price_usd
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 22d97398-2ca3-5795-b574-e2cdd89aa30e
+		summarizeBy: none
+		sourceColumn: price_usd
+
+	column item_revenue_usd
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: b393aea7-777f-55bb-8f44-ea233c6a4dae
+		summarizeBy: none
+		sourceColumn: item_revenue_usd
+
+	column rep_record_sha256
+		dataType: string
+		isHidden
+		lineageTag: 0e27a184-267e-5c0a-9d31-cd13f2a4c886
+		summarizeBy: none
+		sourceColumn: rep_record_sha256
+
+	column governance_version
+		dataType: string
+		isHidden
+		lineageTag: cfb22f02-f987-52e5-904a-3072e06221f4
+		summarizeBy: none
+		sourceColumn: governance_version
+
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: fd2a0e33-9d8f-57f2-89b1-3375dbd09e42
+		summarizeBy: none
+		sourceColumn: run_id
+
+	partition fact_order_items = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\fact_order_items.csv"), [Delimiter=",", Columns=23, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"order_key", type text}, {"order_item_key", type text}, {"item_offset", Int64.Type}, {"session_key", type text}, {"user_pseudo_id", type text}, {"order_date", type date}, {"first_observed_session_date", type date}, {"device_key", type text}, {"visitor_type_key", type text}, {"basket_bucket_key", type text}, {"product_key", type text}, {"recorded_category_key", type text}, {"raw_item_id", type text}, {"raw_item_name", type text}, {"raw_item_category", type text}, {"raw_item_brand", type text}, {"raw_item_variant", type text}, {"quantity", Int64.Type}, {"price_usd", Currency.Type}, {"item_revenue_usd", Currency.Type}, {"rep_record_sha256", type text}, {"governance_version", type text}, {"run_id", type text}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"order_key", "order_item_key", "session_key", "user_pseudo_id", "device_key", "visitor_type_key", "basket_bucket_key", "product_key", "recorded_category_key", "raw_item_id", "raw_item_name", "raw_item_category", "raw_item_brand", "raw_item_variant", "rep_record_sha256", "governance_version", "run_id"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

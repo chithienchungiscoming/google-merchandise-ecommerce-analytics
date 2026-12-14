@@ -1,0 +1,40 @@
+table dim_device
+	lineageTag: dcad94d0-f094-5e51-af6d-e28efa9cdcef
+
+	column device_key
+		dataType: string
+		isKey
+		lineageTag: 642516bc-afae-5f78-a7dc-efde0698d907
+		summarizeBy: none
+		sourceColumn: device_key
+
+	column device_label
+		dataType: string
+		lineageTag: f86d3bc5-ff21-5ef6-b799-ebb4e5530012
+		summarizeBy: none
+		sourceColumn: device_label
+		sortByColumn: sort_order
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: bb242bab-b489-5fae-91d4-144a566bcc73
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_device = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\dim_device.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"device_key", type text}, {"device_label", type text}, {"sort_order", Int64.Type}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"device_key", "device_label"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,40 @@
+table dim_visitor_type
+	lineageTag: 5b066694-aa86-5641-b782-92a2361b44dc
+
+	column visitor_type_key
+		dataType: string
+		isKey
+		lineageTag: 392cddf0-9970-575e-b507-ac20742608af
+		summarizeBy: none
+		sourceColumn: visitor_type_key
+
+	column visitor_type_label
+		dataType: string
+		lineageTag: 170e4cd9-4798-5af9-b860-0bd64934bb3b
+		summarizeBy: none
+		sourceColumn: visitor_type_label
+		sortByColumn: sort_order
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 77b2d543-2b1e-5671-badf-9d3feb7bfaf5
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_visitor_type = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\dim_visitor_type.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"visitor_type_key", type text}, {"visitor_type_label", type text}, {"sort_order", Int64.Type}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"visitor_type_key", "visitor_type_label"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

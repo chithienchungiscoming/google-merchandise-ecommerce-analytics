@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Google Merchandise Store - Commercial Analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "709a1a75-c57d-4c85-9ced-0b23abcd44d9"
+  }
+}

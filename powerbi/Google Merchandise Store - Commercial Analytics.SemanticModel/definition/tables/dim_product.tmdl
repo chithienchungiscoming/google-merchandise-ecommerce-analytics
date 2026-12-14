@@ -1,0 +1,143 @@
+table dim_product
+	lineageTag: a0b23bc9-594d-512c-9b3d-1a2b1a31bd30
+
+	column product_key
+		dataType: string
+		isKey
+		lineageTag: 5ba92c03-7f0f-5a0a-996b-7ecdd1b1399d
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column product_display_name
+		dataType: string
+		lineageTag: 59c6b217-02a7-53db-9cae-503d1c273f48
+		summarizeBy: none
+		sourceColumn: product_display_name
+
+	column is_multi_name
+		dataType: boolean
+		lineageTag: 3ccb6dde-948e-5a79-8982-1e2dad3129f1
+		summarizeBy: none
+		sourceColumn: is_multi_name
+
+	column is_multi_usable_category
+		dataType: boolean
+		lineageTag: 078a7534-3f18-5b57-b85e-aaac16d68345
+		summarizeBy: none
+		sourceColumn: is_multi_usable_category
+
+	column is_multi_raw_category
+		dataType: boolean
+		lineageTag: 349ad06e-f701-5cdd-8fe6-ed98d689ddeb
+		summarizeBy: none
+		sourceColumn: is_multi_raw_category
+
+	column is_multi_usable_brand
+		dataType: boolean
+		lineageTag: 1af4e6e3-6666-5436-afd0-9ad9bcc4d43a
+		summarizeBy: none
+		sourceColumn: is_multi_usable_brand
+
+	column is_multi_usable_variant
+		dataType: boolean
+		lineageTag: bb3e5b15-b69a-54d7-b058-7080d83fc513
+		summarizeBy: none
+		sourceColumn: is_multi_usable_variant
+
+	column distinct_raw_name_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: afb28b65-bcd9-561e-8ea5-92021af59480
+		summarizeBy: none
+		sourceColumn: distinct_raw_name_count
+
+	column distinct_usable_name_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2825bc95-704b-5727-96b7-040d20ed14e0
+		summarizeBy: none
+		sourceColumn: distinct_usable_name_count
+
+	column distinct_raw_category_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 34a0c4aa-3b34-5425-930b-f40a831999ee
+		summarizeBy: none
+		sourceColumn: distinct_raw_category_count
+
+	column distinct_usable_category_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4dba8185-505d-5835-9180-ea07497e2229
+		summarizeBy: none
+		sourceColumn: distinct_usable_category_count
+
+	column distinct_usable_brand_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 44664119-3425-56ca-aa61-acf40b9e815e
+		summarizeBy: none
+		sourceColumn: distinct_usable_brand_count
+
+	column distinct_usable_variant_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6464cff2-d62f-54f4-bd18-fd97b5e7e119
+		summarizeBy: none
+		sourceColumn: distinct_usable_variant_count
+
+	column recorded_names_all
+		dataType: string
+		lineageTag: c1b4aa01-d4d0-583b-80e5-ddc92767a14e
+		summarizeBy: none
+		sourceColumn: recorded_names_all
+
+	column w92_rep_line_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 92b118cc-9619-549c-bf28-e41cdd156dd7
+		summarizeBy: none
+		sourceColumn: w92_rep_line_count
+
+	column w92_rep_order_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 97a164d6-fe54-5a1e-bd13-cf94bb6acbec
+		summarizeBy: none
+		sourceColumn: w92_rep_order_count
+
+	column w92_rep_units
+		dataType: int64
+		formatString: #,0
+		lineageTag: e9820510-b5d1-52b6-987e-77b2c6f12a33
+		summarizeBy: none
+		sourceColumn: w92_rep_units
+
+	column w92_rep_item_revenue_usd
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: d86aa44c-fe33-5da8-ae2c-7cee46c5e147
+		summarizeBy: none
+		sourceColumn: w92_rep_item_revenue_usd
+
+	column snapshot_scope
+		dataType: string
+		lineageTag: bcb4bd7c-b7d8-51dc-9105-b28e3be7c808
+		summarizeBy: none
+		sourceColumn: snapshot_scope
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\dim_product.csv"), [Delimiter=",", Columns=19, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"product_key", type text}, {"product_display_name", type text}, {"is_multi_name", type logical}, {"is_multi_usable_category", type logical}, {"is_multi_raw_category", type logical}, {"is_multi_usable_brand", type logical}, {"is_multi_usable_variant", type logical}, {"distinct_raw_name_count", Int64.Type}, {"distinct_usable_name_count", Int64.Type}, {"distinct_raw_category_count", Int64.Type}, {"distinct_usable_category_count", Int64.Type}, {"distinct_usable_brand_count", Int64.Type}, {"distinct_usable_variant_count", Int64.Type}, {"recorded_names_all", type text}, {"w92_rep_line_count", Int64.Type}, {"w92_rep_order_count", Int64.Type}, {"w92_rep_units", Int64.Type}, {"w92_rep_item_revenue_usd", Currency.Type}, {"snapshot_scope", type text}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"product_key", "product_display_name", "recorded_names_all", "snapshot_scope"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

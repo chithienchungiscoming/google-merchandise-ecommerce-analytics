@@ -1,0 +1,225 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "P03_Commercial_Journey",
+  "displayName": "Commercial & Journey",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "S01_SessionMonth_P3",
+      "target": "V3-02_Matrix",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S01_SessionMonth_P3",
+      "target": "V3-02_Delta",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S01_SessionMonth_P3",
+      "target": "V3-02_Status",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S01_SessionMonth_P3",
+      "target": "V3-04",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S01_SessionMonth_P3",
+      "target": "V3-06",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-01A1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-01A2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-01A3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-01A4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-01A5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-01B",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-03",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-03_Gap1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-03_Gap2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-04",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-05",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S02_PeriodA",
+      "target": "V3-06",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-01A1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-01A2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-01A3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-01A4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-01A5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-01B",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-03",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-03_Gap1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-03_Gap2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-04",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-05",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S03_PeriodB",
+      "target": "V3-06",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-01A1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-01A2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-01A3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-01A4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-01A5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-01B",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-02_Matrix",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-02_Delta",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-02_Status",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-03",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-03_Gap1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-03_Gap2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-05",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S04_W67CartWeek",
+      "target": "V3-06",
+      "type": "NoFilter"
+    }
+  ]
+}

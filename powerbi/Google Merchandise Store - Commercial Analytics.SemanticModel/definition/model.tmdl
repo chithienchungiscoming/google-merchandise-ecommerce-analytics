@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["p_DataFolder", "fact_sessions", "fact_orders", "fact_order_items", "fact_cart_sessions_67d", "dim_session_date", "dim_order_date", "dim_cart_date_67d", "dim_device", "dim_visitor_type", "dim_product", "dim_recorded_category", "dim_basket_size", "dq_daily_purchase_coverage", "dim_compare_period_a", "dim_compare_period_b", "_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fact_sessions
+ref table fact_orders
+ref table fact_order_items
+ref table fact_cart_sessions_67d
+ref table dim_session_date
+ref table dim_order_date
+ref table dim_cart_date_67d
+ref table dim_device
+ref table dim_visitor_type
+ref table dim_product
+ref table dim_recorded_category
+ref table dim_basket_size
+ref table dq_daily_purchase_coverage
+ref table dim_compare_period_a
+ref table dim_compare_period_b
+ref table _Measures
+
+ref cultureInfo en-US
+

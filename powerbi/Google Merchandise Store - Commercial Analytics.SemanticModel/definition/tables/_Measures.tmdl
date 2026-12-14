@@ -1,0 +1,447 @@
+table _Measures
+	lineageTag: 83ed9940-e088-5fcc-9730-14fc780c2b9c
+
+	/// M04: Sum of canonical purchase_revenue_usd from fact_orders. Valid in Order-Date or Session-Date context; BLANK under product/category/W67 filters.
+	measure 'Recorded Order Revenue' = IF(ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(fact_order_items), BLANK(), SUM(fact_orders[purchase_revenue_usd]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 Commercial Performance
+		lineageTag: dea78910-baac-5789-b66c-f6395cf05078
+
+	/// M03: Count of canonical identified orders in fact_orders. BLANK under product/category/W67 filters.
+	measure 'Identified Orders' = IF(ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(fact_order_items), BLANK(), COUNTROWS(fact_orders))
+		formatString: #,0
+		displayFolder: 01 Commercial Performance
+		lineageTag: abb429a1-5019-5791-8a9f-ff17a655f034
+
+	/// M05: Recorded Order Revenue / Identified Orders. Zero denominator returns BLANK.
+	measure 'Average Order Value' = DIVIDE([Recorded Order Revenue], [Identified Orders])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 Commercial Performance
+		lineageTag: 0fbddc3e-01c8-5a25-8e61-07f0c4881466
+
+	/// M01: Count of eligible W92 sessions in fact_sessions. Valid in S-context only.
+	measure 'Candidate Sessions' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), COUNTROWS(fact_sessions))
+		formatString: #,0
+		displayFolder: 01 Commercial Performance
+		lineageTag: f672704c-25df-501b-875c-c8f5e5e82efa
+
+	/// M02: Recomputed DISTINCTCOUNT(fact_sessions[user_pseudo_id]) in current S-context. Non-additive across subgroups.
+	measure 'Distinct Pseudo Users' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DISTINCTCOUNT(fact_sessions[user_pseudo_id]))
+		formatString: #,0
+		displayFolder: 01 Commercial Performance
+		lineageTag: edfd14f7-94ca-5687-982b-025dbb57f99f
+
+	/// M06: W92 sessions with >=1 observed purchase event (including unidentified). Valid in S-context only.
+	measure 'Observed Purchasing Sessions' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_observed_purchase] = TRUE()))
+		formatString: #,0
+		displayFolder: 01 Commercial Performance
+		lineageTag: 6bb2c504-e837-5949-bef8-bddf06de0dc9
+
+	/// M07: W92 sessions with >=1 canonical identified order. Valid in S-context only.
+	measure 'Identified-order Purchasing Sessions' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()))
+		formatString: #,0
+		displayFolder: 01 Commercial Performance
+		lineageTag: 81054c01-b465-54d4-9949-d9006c4bb6dc
+
+	/// M08: Observed Purchasing Sessions / Candidate Sessions (behavioral rate).
+	measure 'Observed Purchasing Session Rate' = DIVIDE([Observed Purchasing Sessions], [Candidate Sessions])
+		formatString: 0.00%
+		displayFolder: 01 Commercial Performance
+		lineageTag: b674b17a-421c-58c0-bb50-0727ab07c984
+
+	/// M09: Identified-order Purchasing Sessions / Candidate Sessions.
+	measure 'Identified-order Session CVR' = DIVIDE([Identified-order Purchasing Sessions], [Candidate Sessions])
+		formatString: 0.00%
+		displayFolder: 01 Commercial Performance
+		lineageTag: 8724d04b-216c-5dd3-ad7a-b7b71efafdb3
+
+	/// M10: Canonical identified orders in S-context / Identified-order Purchasing Sessions.
+	measure 'Orders per Identified Purchasing Session' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(SUM(fact_sessions[identified_order_count]), [Identified-order Purchasing Sessions]))
+		formatString: 0.0000
+		displayFolder: 01 Commercial Performance
+		lineageTag: 608b0f59-feae-5fa6-ae07-ee0a54b58dd9
+
+	/// M11: Session-context identified order revenue / Candidate Sessions.
+	measure 'Revenue per Session' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(SUM(fact_sessions[identified_order_revenue_usd]), [Candidate Sessions]))
+		formatString: \$#,0.0000;(\$#,0.0000);\$#,0.0000
+		displayFolder: 01 Commercial Performance
+		lineageTag: 71e9483c-5732-5686-a99e-762316ea90d9
+
+	/// M12: Session-context identified orders / Candidate Sessions (equals M09 * M10).
+	measure 'Orders per Session' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(SUM(fact_sessions[identified_order_count]), [Candidate Sessions]))
+		formatString: 0.0000
+		displayFolder: 01 Commercial Performance
+		lineageTag: 7975d766-1e3f-5fdb-97e2-350db3e6c32c
+
+	/// M13: Sessions with observed purchase events but no canonical identified order.
+	measure 'Session Identification Gap' = [Observed Purchasing Sessions] - [Identified-order Purchasing Sessions]
+		formatString: #,0
+		displayFolder: 01 Commercial Performance
+		lineageTag: 86adb40b-1c56-55a4-bcac-b5edbdd02ae2
+
+	/// M13 share: Session Identification Gap / Observed Purchasing Sessions.
+	measure 'Session Identification Gap Share' = DIVIDE([Session Identification Gap], [Observed Purchasing Sessions])
+		formatString: 0.00%
+		displayFolder: 01 Commercial Performance
+		lineageTag: 72304cc4-14d6-510d-b5cf-130218943d6e
+
+	/// M15: Share of Candidate Sessions with visitor_type_key = New in current S-context.
+	measure 'New Session Share' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(CALCULATE(COUNTROWS(fact_sessions), dim_visitor_type[visitor_type_key] = "New"), CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_visitor_type))))
+		formatString: 0.00%
+		displayFolder: 01 Commercial Performance
+		lineageTag: b1963403-1cbf-5e1e-a728-764ce8f01f9b
+
+	/// M15: Share of Candidate Sessions with visitor_type_key = Returning in current S-context.
+	measure 'Returning Session Share' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(CALCULATE(COUNTROWS(fact_sessions), dim_visitor_type[visitor_type_key] = "Returning"), CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_visitor_type))))
+		formatString: 0.00%
+		displayFolder: 01 Commercial Performance
+		lineageTag: 3b53b2e7-f920-5082-83c4-870216dcd895
+
+	/// Driver Tree Factor 1: Candidate Sessions (M01) in S-context.
+	measure 'Driver S (Sessions)' = [Candidate Sessions]
+		formatString: #,0
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: f8dcdc09-1b2d-5950-92f8-6c14fbb6f579
+
+	/// Driver Tree Factor 2: Identified-order Session CVR (M09) in S-context.
+	measure 'Driver CVR (Identified)' = [Identified-order Session CVR]
+		formatString: 0.0000%
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 5c665129-17a5-5bc4-b9eb-27cfc445358e
+
+	/// Driver Tree Factor 3: Orders per Identified Purchasing Session (M10) in S-context.
+	measure 'Driver O/P (Orders per Purchasing Session)' = [Orders per Identified Purchasing Session]
+		formatString: 0.0000
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 0a85b68a-b846-5c9c-bb0e-2f20a34b1bad
+
+	/// Driver Tree Factor 4: Session-context AOV using fact_sessions canonical aggregates.
+	measure 'Driver AOV (Session Context)' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(CONVERT(SUM(fact_sessions[identified_order_revenue_usd]), DOUBLE), SUM(fact_sessions[identified_order_count])))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: e2a2c7be-6648-5cbb-bbec-983b77519643
+
+	/// Authoritative S-context revenue from fact_sessions canonical aggregates.
+	measure 'Driver Revenue (S-Context)' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), SUM(fact_sessions[identified_order_revenue_usd]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 1d4584a8-8184-5d69-9225-82f4f1aa1059
+
+	/// Product S * CVR * (O/P) * AOV in S-context; must reconcile exactly to Recorded Order Revenue in S-context.
+	measure 'Driver Identity Reconciled Revenue' = VAR s = [Driver S (Sessions)] VAR c = [Driver CVR (Identified)] VAR op = [Driver O/P (Orders per Purchasing Session)] VAR a = [Driver AOV (Session Context)] RETURN IF(ISBLANK(s) || ISBLANK(c) || ISBLANK(op) || ISBLANK(a), BLANK(), s * c * op * a)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 1fc349d0-26cf-51fa-9965-28f69d818161
+
+	/// Reconciliation check between multiplicative identity and S-context revenue (expected 0).
+	measure 'Driver Identity Diff' = [Driver Identity Reconciled Revenue] - [Driver Revenue (S-Context)]
+		formatString: \$#,0.0000;(\$#,0.0000);\$#,0.0000
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: f57e5205-e6df-5267-b6f5-40b5a08eb127
+
+	/// S-context revenue for selected Period A (Month or Complete Week); guarded for single matching period type and valid population.
+	measure 'Shapley Period A Revenue' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items) || ISFILTERED(dim_session_date) || NOT(HASONEVALUE(dim_compare_period_a[period_key])) || NOT(HASONEVALUE(dim_compare_period_b[period_key])) || SELECTEDVALUE(dim_compare_period_a[period_type]) <> SELECTEDVALUE(dim_compare_period_b[period_type]), BLANK(), VAR sa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR oa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR sb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ob = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) RETURN IF((sa <= 0 || pa <= 0 || oa <= 0 || sb <= 0 || pb <= 0 || ob <= 0), BLANK(), VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK())))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: dd7df472-5e60-5ed1-90d6-0d57b96314b8
+
+	/// S-context revenue for selected Period B (Month or Complete Week); guarded for single matching period type and valid population.
+	measure 'Shapley Period B Revenue' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items) || ISFILTERED(dim_session_date) || NOT(HASONEVALUE(dim_compare_period_a[period_key])) || NOT(HASONEVALUE(dim_compare_period_b[period_key])) || SELECTEDVALUE(dim_compare_period_a[period_type]) <> SELECTEDVALUE(dim_compare_period_b[period_type]), BLANK(), VAR sa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR oa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR sb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ob = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) RETURN IF((sa <= 0 || pa <= 0 || oa <= 0 || sb <= 0 || pb <= 0 || ob <= 0), BLANK(), VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK())))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 382f6dd9-c434-5963-9d74-dd1a5c697797
+
+	/// Total S-context revenue change between Period A and Period B.
+	measure 'Shapley Revenue Change (B - A)' = VAR ra = [Shapley Period A Revenue] VAR rb = [Shapley Period B Revenue] RETURN IF(ISBLANK(ra) || ISBLANK(rb), BLANK(), rb - ra)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 1a424194-d0f0-5c8a-9fcd-e7c876eab781
+
+	/// Exact symmetric 4-factor Shapley contribution of Candidate Sessions (arithmetic decomposition, not causal).
+	measure 'Shapley Contribution - Sessions' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items) || ISFILTERED(dim_session_date) || NOT(HASONEVALUE(dim_compare_period_a[period_key])) || NOT(HASONEVALUE(dim_compare_period_b[period_key])) || SELECTEDVALUE(dim_compare_period_a[period_type]) <> SELECTEDVALUE(dim_compare_period_b[period_type]), BLANK(), VAR sa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR oa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ra = CONVERT(VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()), DOUBLE) VAR sb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ob = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR rb = CONVERT(VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()), DOUBLE) RETURN IF((sa <= 0 || pa <= 0 || oa <= 0 || sb <= 0 || pb <= 0 || ob <= 0), BLANK(), VAR a0 = sa VAR a1 = DIVIDE(pa, sa) VAR a2 = DIVIDE(oa, pa) VAR a3 = DIVIDE(ra, oa) VAR b0 = sb VAR b1 = DIVIDE(pb, sb) VAR b2 = DIVIDE(ob, pb) VAR b3 = DIVIDE(rb, ob) RETURN (b0 - a0) * (0.25 * a1 * a2 * a3 + (1/12) * b1 * a2 * a3 + (1/12) * a1 * b2 * a3 + (1/12) * b1 * b2 * a3 + (1/12) * a1 * a2 * b3 + (1/12) * b1 * a2 * b3 + (1/12) * a1 * b2 * b3 + 0.25 * b1 * b2 * b3)))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 8af7fd23-1f9e-5562-a53c-c6f4b687a4f3
+
+	/// Exact symmetric 4-factor Shapley contribution of Identified-order Session CVR (arithmetic decomposition, not causal).
+	measure 'Shapley Contribution - CVR' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items) || ISFILTERED(dim_session_date) || NOT(HASONEVALUE(dim_compare_period_a[period_key])) || NOT(HASONEVALUE(dim_compare_period_b[period_key])) || SELECTEDVALUE(dim_compare_period_a[period_type]) <> SELECTEDVALUE(dim_compare_period_b[period_type]), BLANK(), VAR sa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR oa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ra = CONVERT(VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()), DOUBLE) VAR sb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ob = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR rb = CONVERT(VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()), DOUBLE) RETURN IF((sa <= 0 || pa <= 0 || oa <= 0 || sb <= 0 || pb <= 0 || ob <= 0), BLANK(), VAR a0 = sa VAR a1 = DIVIDE(pa, sa) VAR a2 = DIVIDE(oa, pa) VAR a3 = DIVIDE(ra, oa) VAR b0 = sb VAR b1 = DIVIDE(pb, sb) VAR b2 = DIVIDE(ob, pb) VAR b3 = DIVIDE(rb, ob) RETURN (b1 - a1) * (0.25 * a0 * a2 * a3 + (1/12) * b0 * a2 * a3 + (1/12) * a0 * b2 * a3 + (1/12) * b0 * b2 * a3 + (1/12) * a0 * a2 * b3 + (1/12) * b0 * a2 * b3 + (1/12) * a0 * b2 * b3 + 0.25 * b0 * b2 * b3)))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 3a8124cb-b46f-529f-883b-bde29917ccff
+
+	/// Exact symmetric 4-factor Shapley contribution of Orders per Purchasing Session (arithmetic decomposition, not causal).
+	measure 'Shapley Contribution - Orders per Purchasing Session' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items) || ISFILTERED(dim_session_date) || NOT(HASONEVALUE(dim_compare_period_a[period_key])) || NOT(HASONEVALUE(dim_compare_period_b[period_key])) || SELECTEDVALUE(dim_compare_period_a[period_type]) <> SELECTEDVALUE(dim_compare_period_b[period_type]), BLANK(), VAR sa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR oa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ra = CONVERT(VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()), DOUBLE) VAR sb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ob = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR rb = CONVERT(VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()), DOUBLE) RETURN IF((sa <= 0 || pa <= 0 || oa <= 0 || sb <= 0 || pb <= 0 || ob <= 0), BLANK(), VAR a0 = sa VAR a1 = DIVIDE(pa, sa) VAR a2 = DIVIDE(oa, pa) VAR a3 = DIVIDE(ra, oa) VAR b0 = sb VAR b1 = DIVIDE(pb, sb) VAR b2 = DIVIDE(ob, pb) VAR b3 = DIVIDE(rb, ob) RETURN (b2 - a2) * (0.25 * a0 * a1 * a3 + (1/12) * b0 * a1 * a3 + (1/12) * a0 * b1 * a3 + (1/12) * b0 * b1 * a3 + (1/12) * a0 * a1 * b3 + (1/12) * b0 * a1 * b3 + (1/12) * a0 * b1 * b3 + 0.25 * b0 * b1 * b3)))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: 36a96bfc-85ca-58ed-b35d-9897312b2ba5
+
+	/// Exact symmetric 4-factor Shapley contribution of AOV (arithmetic decomposition, not causal).
+	measure 'Shapley Contribution - AOV' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items) || ISFILTERED(dim_session_date) || NOT(HASONEVALUE(dim_compare_period_a[period_key])) || NOT(HASONEVALUE(dim_compare_period_b[period_key])) || SELECTEDVALUE(dim_compare_period_a[period_type]) <> SELECTEDVALUE(dim_compare_period_b[period_type]), BLANK(), VAR sa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR oa = VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ra = CONVERT(VAR _key = SELECTEDVALUE(dim_compare_period_a[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_a[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()), DOUBLE) VAR sb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(COUNTROWS(fact_sessions), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR pb = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE()), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR ob = VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_count]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()) VAR rb = CONVERT(VAR _key = SELECTEDVALUE(dim_compare_period_b[period_key]) VAR _type = SELECTEDVALUE(dim_compare_period_b[period_type]) RETURN SWITCH(_type, "Month", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[year_month] = _key), "Complete Week", CALCULATE(SUM(fact_sessions[identified_order_revenue_usd]), REMOVEFILTERS(dim_session_date), dim_session_date[is_complete_week] = TRUE(), FORMAT(dim_session_date[iso_week_start], "yyyy-MM-dd") = _key), BLANK()), DOUBLE) RETURN IF((sa <= 0 || pa <= 0 || oa <= 0 || sb <= 0 || pb <= 0 || ob <= 0), BLANK(), VAR a0 = sa VAR a1 = DIVIDE(pa, sa) VAR a2 = DIVIDE(oa, pa) VAR a3 = DIVIDE(ra, oa) VAR b0 = sb VAR b1 = DIVIDE(pb, sb) VAR b2 = DIVIDE(ob, pb) VAR b3 = DIVIDE(rb, ob) RETURN (b3 - a3) * (0.25 * a0 * a1 * a2 + (1/12) * b0 * a1 * a2 + (1/12) * a0 * b1 * a2 + (1/12) * b0 * b1 * a2 + (1/12) * a0 * a1 * b2 + (1/12) * b0 * a1 * b2 + (1/12) * a0 * b1 * b2 + 0.25 * b0 * b1 * b2)))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: b9dafc28-5825-50e8-921a-c4a2cebbfc30
+
+	/// Diagnostic status for Shapley decomposition; aligned with Period A/B Revenue and all 4 Contribution measures.
+	measure 'Shapley Decomposition Status' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), "Invalid filter context", IF(ISFILTERED(dim_session_date), IF(COUNTROWS(FILTER(VALUES(dim_session_date[is_complete_week]), dim_session_date[is_complete_week] = FALSE())) > 0, "Partial week in selection - use Complete Weeks only", "Clear Session Date filter when using Period A/B selectors"), IF(NOT(HASONEVALUE(dim_compare_period_a[period_key])) || NOT(HASONEVALUE(dim_compare_period_b[period_key])), "Select a single Period A and Period B", IF(SELECTEDVALUE(dim_compare_period_a[period_type]) <> SELECTEDVALUE(dim_compare_period_b[period_type]), "Period A and Period B must have matching period type (Month vs Month or Complete Week vs Complete Week)", IF(ISBLANK([Shapley Contribution - Sessions]), "insufficient purchasing population for factor decomposition", "OK")))))
+		displayFolder: 02 Revenue Driver Tree & Shapley
+		lineageTag: dec2e636-e8db-5ac3-a7c5-5d413843d318
+
+	/// W92 F3 Step 1: Eligible sessions with view_item.
+	measure 'F3 Step 1 - View Item Sessions' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[f3_step1_view] = TRUE()))
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 95589fc9-74bc-5c4d-af9e-a94f4aacc654
+
+	/// W92 F3 Step 2 (ts >= view): Qualified begin_checkout sessions.
+	measure 'F3 Step 2 - Checkout (Non-Strict)' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[f3_nonstrict_step2_checkout] = TRUE()))
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 181da09f-fc1d-574b-bbb0-b260e03d97c8
+
+	/// W92 F3 Step 2 (ts > view): Strict begin_checkout sensitivity.
+	measure 'F3 Step 2 - Checkout (Strict)' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[f3_strict_step2_checkout] = TRUE()))
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 910c1b7a-252b-5f54-a51a-395b5a3d66c7
+
+	/// W92 F3 Step 3 Observed (ts >= checkout): Behavioral path completion.
+	measure 'F3 Step 3 - Observed Purchase (Non-Strict)' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[f3_obs_nonstrict_complete] = TRUE()))
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: b2e9373b-e3aa-57ae-ba40-f32dbab341ca
+
+	/// W92 F3 Step 3 Observed (ts > checkout): Strict sensitivity.
+	measure 'F3 Step 3 - Observed Purchase (Strict)' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[f3_obs_strict_complete] = TRUE()))
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 62dc49ea-00d0-5b10-954c-4aacc3a347ac
+
+	/// W92 F3 Step 3 Identified-ID Event Sequence Completion (all usable-ID purchase timestamps).
+	measure 'F3 Step 3 - Identified-ID Observed (Non-Strict)' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[f3_id_obs_nonstrict_complete] = TRUE()))
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 7b95a72d-2b34-5302-8969-f144e8a53412
+
+	/// W92 F3 Step 3 Representative-Order Completion (conservative sensitivity).
+	measure 'F3 Step 3 - Identified Representative (Non-Strict)' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[f3_id_rep_nonstrict_complete] = TRUE()))
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 41a3fa1a-8809-51c8-b367-887c9feab382
+
+	/// F3 terminal completions observed but not identified (baseline 381).
+	measure 'F3 Observed vs Identified Gap' = [F3 Step 3 - Observed Purchase (Non-Strict)] - [F3 Step 3 - Identified-ID Observed (Non-Strict)]
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: d5a42e61-399f-5adc-8830-d2772ff7a527
+
+	/// Difference between all-usable-ID and representative-order F3 terminal completions.
+	measure 'F3 Representative Sensitivity Diff' = [F3 Step 3 - Identified-ID Observed (Non-Strict)] - [F3 Step 3 - Identified Representative (Non-Strict)]
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: a86958ed-2652-51cd-970a-3a57e7d2a3b2
+
+	/// F3 Step 1 -> Step 2 conversion rate (non-strict).
+	measure 'F3 View to Checkout Rate' = DIVIDE([F3 Step 2 - Checkout (Non-Strict)], [F3 Step 1 - View Item Sessions])
+		formatString: 0.00%
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 4db8791b-9670-5a8e-8e3b-93b781463779
+
+	/// F3 Step 2 -> Step 3 observed completion rate (non-strict).
+	measure 'F3 Checkout to Observed Purchase Rate' = DIVIDE([F3 Step 3 - Observed Purchase (Non-Strict)], [F3 Step 2 - Checkout (Non-Strict)])
+		formatString: 0.00%
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 8b172a08-3b8e-53bd-a639-ab5567716906
+
+	/// F3 View -> Observed Purchase completion rate.
+	measure 'F3 Entry-to-Terminal Observed Rate' = DIVIDE([F3 Step 3 - Observed Purchase (Non-Strict)], [F3 Step 1 - View Item Sessions])
+		formatString: 0.00%
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 1f05660b-57bd-5336-b1c5-02156454d562
+
+	/// Share of Observed Purchasing Sessions completing the F3 view->checkout->purchase path (not conversion).
+	measure 'F3 Funnel Purchase Coverage' = DIVIDE([F3 Step 3 - Observed Purchase (Non-Strict)], [Observed Purchasing Sessions])
+		formatString: 0.00%
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 74ec6ba3-e931-58da-a0bf-d659b98f4d05
+
+	/// N09 Cohort C: W92 sessions with begin_checkout.
+	measure 'W92 Checkout Cohort Sessions' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_begin_checkout] = TRUE()))
+		formatString: #,0
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 210754b8-00a3-517a-9624-2c375e42a6b0
+
+	/// N09 Open Coverage: Share of Checkout Cohort sessions with add_shipping_info (numerator subset enforced).
+	measure 'W92 Checkout Shipping Coverage' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_begin_checkout] = TRUE(), fact_sessions[has_add_shipping_info] = TRUE()), [W92 Checkout Cohort Sessions]))
+		formatString: 0.00%
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: c44d2a01-903a-56b4-b2a4-892beb235b39
+
+	/// N09 Open Coverage: Share of Checkout Cohort sessions with add_payment_info (numerator subset enforced).
+	measure 'W92 Checkout Payment Coverage' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_begin_checkout] = TRUE(), fact_sessions[has_add_payment_info] = TRUE()), [W92 Checkout Cohort Sessions]))
+		formatString: 0.00%
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 9c079017-e7bb-5410-94f8-3c2d0fd44b58
+
+	/// N09 Open Coverage: Share of Identified-order Purchasing Sessions with add_shipping_info.
+	measure 'W92 Identified Purchase Shipping Coverage' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE(), fact_sessions[has_add_shipping_info] = TRUE()), [Identified-order Purchasing Sessions]))
+		formatString: 0.00%
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 29f056e7-bc07-5102-a559-1c5d9314625b
+
+	/// N09 Open Coverage: Share of Identified-order Purchasing Sessions with add_payment_info.
+	measure 'W92 Identified Purchase Payment Coverage' = IF(ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(CALCULATE(COUNTROWS(fact_sessions), fact_sessions[has_identified_order] = TRUE(), fact_sessions[has_add_payment_info] = TRUE()), [Identified-order Purchasing Sessions]))
+		formatString: 0.00%
+		displayFolder: 03 Conversion Journey (W92 F3 & Open Coverage)
+		lineageTag: 8bbf5c76-dc90-5b1c-84b2-c4139c68d1c0
+
+	/// W67 Event-Window sessions (2020-11-26 to 2021-01-31). Never add to W92 sessions.
+	measure 'W67 Candidate Sessions' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), COUNTROWS(fact_cart_sessions_67d))
+		formatString: #,0
+		displayFolder: 04 Cart Sensitivity (W67 F4)
+		lineageTag: f75d1c50-29a1-52ee-b1a5-e1096f2cad0b
+
+	/// W67 F4 Step 1: View item.
+	measure 'F4 Step 1 - View Item (W67)' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_cart_sessions_67d), fact_cart_sessions_67d[f4_step1_view] = TRUE()))
+		formatString: #,0
+		displayFolder: 04 Cart Sensitivity (W67 F4)
+		lineageTag: 74a71c8a-9294-5a45-92ff-253c7b0fd1e9
+
+	/// W67 F4 Step 2 (non-strict): Add to cart.
+	measure 'F4 Step 2 - Add to Cart (W67 Non-Strict)' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_cart_sessions_67d), fact_cart_sessions_67d[f4_nonstrict_step2_cart] = TRUE()))
+		formatString: #,0
+		displayFolder: 04 Cart Sensitivity (W67 F4)
+		lineageTag: dcee4be6-0d78-5f4c-9a20-ef4d836114d5
+
+	/// W67 F4 Step 3 (non-strict): Begin checkout.
+	measure 'F4 Step 3 - Checkout (W67 Non-Strict)' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_cart_sessions_67d), fact_cart_sessions_67d[f4_nonstrict_step3_checkout] = TRUE()))
+		formatString: #,0
+		displayFolder: 04 Cart Sensitivity (W67 F4)
+		lineageTag: 742644f3-1c89-5bd1-910c-46fb89066e62
+
+	/// W67 F4 Step 4 (non-strict): Observed purchase.
+	measure 'F4 Step 4 - Observed Purchase (W67 Non-Strict)' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_cart_sessions_67d), fact_cart_sessions_67d[f4_nonstrict_step4_purchase] = TRUE()))
+		formatString: #,0
+		displayFolder: 04 Cart Sensitivity (W67 F4)
+		lineageTag: f7940c83-de73-559f-a8be-fdd54fa95b8c
+
+	/// W67 F4 Step 4 (strict >): Observed purchase sensitivity.
+	measure 'F4 Step 4 - Observed Purchase (W67 Strict)' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), CALCULATE(COUNTROWS(fact_cart_sessions_67d), fact_cart_sessions_67d[f4_strict_step4_purchase] = TRUE()))
+		formatString: #,0
+		displayFolder: 04 Cart Sensitivity (W67 F4)
+		lineageTag: ceab2911-1905-5614-bda0-aa1238370a00
+
+	/// Difference in W67 F4 completions between non-strict (>=) and strict (>) ordering.
+	measure 'F4 Strict vs Non-Strict Sensitivity Diff' = [F4 Step 4 - Observed Purchase (W67 Non-Strict)] - [F4 Step 4 - Observed Purchase (W67 Strict)]
+		formatString: #,0
+		displayFolder: 04 Cart Sensitivity (W67 F4)
+		lineageTag: 8e5b9069-301a-5448-8349-e9fccad4947a
+
+	/// P01: Sum of representative item quantities from fact_order_items.
+	measure 'Recorded Units' = IF(ISFILTERED(dim_cart_date_67d), BLANK(), SUM(fact_order_items[quantity]))
+		formatString: #,0
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: 2ccc7f8e-0e0c-54fd-aa44-9340aa41b191
+
+	/// P02: Sum of item_revenue_usd from fact_order_items (never add to Order Revenue).
+	measure 'Recorded Item Revenue' = IF(ISFILTERED(dim_cart_date_67d), BLANK(), SUM(fact_order_items[item_revenue_usd]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: d72b8ba7-191a-58ae-9593-986abff61ee1
+
+	/// P03: Distinct order_key count in filtered fact_order_items. Non-additive across products/categories.
+	measure 'Orders Containing Selection' = IF(ISFILTERED(dim_cart_date_67d), BLANK(), DISTINCTCOUNT(fact_order_items[order_key]))
+		formatString: #,0
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: 2de4daab-ac50-5003-a092-e77999722f08
+
+	/// P04: Orders Containing Selection / all Identified Orders in same date/device/visitor/basket context (only Product/Category filters removed).
+	measure 'Order Penetration' = IF(ISFILTERED(dim_cart_date_67d), BLANK(), DIVIDE([Orders Containing Selection], CALCULATE(COUNTROWS(fact_orders), REMOVEFILTERS(dim_product), REMOVEFILTERS(dim_recorded_category))))
+		formatString: 0.00%
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: afb94d1d-1f91-5f54-89b8-0bc29963c3ab
+
+	/// P05: Selected Item Revenue / Total Item Revenue in same date/device/visitor/basket context (Unknown included).
+	measure 'Product or Category Revenue Share' = IF(ISFILTERED(dim_cart_date_67d), BLANK(), DIVIDE([Recorded Item Revenue], CALCULATE([Recorded Item Revenue], REMOVEFILTERS(dim_product), REMOVEFILTERS(dim_recorded_category))))
+		formatString: 0.00%
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: e425734e-5166-58ee-8199-6cc7a74698ca
+
+	/// P06: Order-level units / Identified Orders. BLANK under product/category filters (no partial-basket distortion).
+	measure 'Average Units per Basket' = IF(ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(SUM(fact_orders[order_units]), [Identified Orders]))
+		formatString: 0.0000
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: 9142a820-0b09-52b2-bb45-4f262971161d
+
+	/// P07: Order item line count / Identified Orders. BLANK under product/category filters.
+	measure 'Average Recorded Lines per Basket' = IF(ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(SUM(fact_orders[order_item_line_count]), [Identified Orders]))
+		formatString: 0.0000
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: 926efe90-d05f-5f76-bd79-95562f9c9b1d
+
+	/// P08: Distinct products per order / Identified Orders. BLANK under product/category filters.
+	measure 'Average Unique Products per Basket' = IF(ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(fact_order_items), BLANK(), DIVIDE(SUM(fact_orders[order_distinct_products]), [Identified Orders]))
+		formatString: 0.0000
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: e5a1f167-f02d-52e0-9e02-e8d428346484
+
+	/// P10 numerator: Item revenue for product IDs flagged with >1 usable recorded category in W92.
+	measure 'Multi-Category Product Item Revenue' = IF(ISFILTERED(dim_cart_date_67d), BLANK(), CALCULATE([Recorded Item Revenue], dim_product[is_multi_usable_category] = TRUE()))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: 6b81f369-8920-5650-8de4-91814135ea41
+
+	/// P10 share: Multi-Category Product Item Revenue / Recorded Item Revenue.
+	measure 'Multi-Category Product Revenue Share' = DIVIDE([Multi-Category Product Item Revenue], [Recorded Item Revenue])
+		formatString: 0.00%
+		displayFolder: 05 Product, Category & Basket
+		lineageTag: 4f712588-9742-56d5-9e9e-7b984ef7e551
+
+	/// Event-grain DQ: Raw purchase events on Event Date (do not mix with Session/Order Date).
+	measure 'Raw Purchase Events (DQ)' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), SUM(dq_daily_purchase_coverage[raw_purchase_events]))
+		formatString: #,0
+		displayFolder: 06 Data Quality & Diagnostics
+		lineageTag: 52e2c56a-a77a-5836-b24e-5819363090d5
+
+	/// Event-grain DQ: Purchase events with usable canonical order ID.
+	measure 'Identified Purchase Events (DQ)' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), SUM(dq_daily_purchase_coverage[identified_purchase_events]))
+		formatString: #,0
+		displayFolder: 06 Data Quality & Diagnostics
+		lineageTag: a8fa15ec-120c-5c49-9ee1-669d1b84ebc8
+
+	/// M14 Event-grain DQ: Purchase events without usable canonical ID (baseline 450, $0).
+	measure 'Unidentified Purchase Events (DQ)' = IF(ISFILTERED(dim_session_date) || ISFILTERED(dim_order_date) || ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(dim_basket_size) || ISFILTERED(fact_order_items), BLANK(), SUM(dq_daily_purchase_coverage[unidentified_purchase_events]))
+		formatString: #,0
+		displayFolder: 06 Data Quality & Diagnostics
+		lineageTag: 01bea972-ee43-5eab-a959-334156fa861d
+
+	/// Event-grain DQ: Identified Purchase Events / Raw Purchase Events.
+	measure 'Event Identification Coverage (DQ)' = DIVIDE([Identified Purchase Events (DQ)], [Raw Purchase Events (DQ)])
+		formatString: 0.00%
+		displayFolder: 06 Data Quality & Diagnostics
+		lineageTag: fada9451-6608-5b6c-ae83-42c3016dde95
+
+	/// Diagnostic: SUM(purchase_revenue_usd - order_item_revenue_usd), baseline +$45.00.
+	measure 'Order-Item Revenue Residual (Net)' = IF(ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(fact_order_items), BLANK(), SUM(fact_orders[order_item_residual_usd]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 06 Data Quality & Diagnostics
+		lineageTag: e73530e8-34c1-5fbe-9b43-0dcf162a4143
+
+	/// Diagnostic: SUM(ABS(purchase_revenue_usd - order_item_revenue_usd)), baseline $1,031.00.
+	measure 'Order-Item Revenue Residual (Abs)' = IF(ISFILTERED(dim_cart_date_67d) || ISFILTERED(dim_product) || ISFILTERED(dim_recorded_category) || ISFILTERED(fact_order_items), BLANK(), SUMX(fact_orders, ABS(fact_orders[order_item_residual_usd])))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 06 Data Quality & Diagnostics
+		lineageTag: 2d036370-7875-5bf9-9544-23b3a7491b2d
+
+	column _placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 0c3feb41-c5a0-5444-9eac-0c36ceb67f6b
+		summarizeBy: none
+		sourceColumn: _placeholder
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [_placeholder = Int64.Type], {{1}})
+
+	annotation PBI_ResultType = Table
+

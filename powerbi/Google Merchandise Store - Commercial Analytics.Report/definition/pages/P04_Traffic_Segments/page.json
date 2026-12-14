@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "P04_Traffic_Segments",
+  "displayName": "Traffic & Segments",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "V4-01A",
+      "target": "V4-01B",
+      "type": "NoFilter"
+    },
+    {
+      "source": "V4-01A",
+      "target": "V4-K1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "V4-01A",
+      "target": "V4-K2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "V4-01A",
+      "target": "V4-K3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "V4-01B",
+      "target": "V4-01A",
+      "type": "NoFilter"
+    },
+    {
+      "source": "V4-01B",
+      "target": "V4-K1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "V4-01B",
+      "target": "V4-K2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "V4-01B",
+      "target": "V4-K3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "S06_Visitor_P4",
+      "target": "V4-K3",
+      "type": "NoFilter"
+    }
+  ]
+}

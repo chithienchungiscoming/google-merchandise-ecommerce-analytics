@@ -1,0 +1,45 @@
+table dim_recorded_category
+	lineageTag: 2f0ebd36-c8b5-5e18-a8d3-a1c362375fc2
+
+	column recorded_category_key
+		dataType: string
+		isKey
+		lineageTag: 24ddf976-dd1b-50f1-840c-1863b7212d19
+		summarizeBy: none
+		sourceColumn: recorded_category_key
+
+	column is_unknown
+		dataType: boolean
+		lineageTag: f427def4-9ee8-58f8-8e68-d3d47418148b
+		summarizeBy: none
+		sourceColumn: is_unknown
+
+	column w92_rep_line_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: dd01f7e1-c175-5fdf-a475-d34b67621f1b
+		summarizeBy: none
+		sourceColumn: w92_rep_line_count
+
+	column w92_rep_item_revenue_usd
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 098ff628-5c8a-5dbe-8305-849890035bcb
+		summarizeBy: none
+		sourceColumn: w92_rep_item_revenue_usd
+
+	partition dim_recorded_category = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\dim_recorded_category.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"recorded_category_key", type text}, {"is_unknown", type logical}, {"w92_rep_line_count", Int64.Type}, {"w92_rep_item_revenue_usd", Currency.Type}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"recorded_category_key"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

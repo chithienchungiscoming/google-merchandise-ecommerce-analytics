@@ -1,0 +1,127 @@
+table dim_session_date
+	lineageTag: 2ca48a8d-9b0d-543c-9842-a7755ea7b9a8
+	dataCategory: Time
+
+	column session_date_key
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 435b4c68-4232-538f-8e91-6e0664182355
+		summarizeBy: none
+		sourceColumn: session_date_key
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_role
+		dataType: string
+		lineageTag: 550f5aea-7af4-5d07-8693-a0ab322309d2
+		summarizeBy: none
+		sourceColumn: date_role
+
+	column date_str
+		dataType: string
+		isHidden
+		lineageTag: 90725f06-69e6-52d9-a869-ba3f054a373e
+		summarizeBy: none
+		sourceColumn: date_str
+
+	column year
+		dataType: int64
+		formatString: #,0
+		lineageTag: e8a67bb3-0f64-5f3b-b35f-22b897fdc733
+		summarizeBy: none
+		sourceColumn: year
+
+	column month
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2043dc93-7a15-5b5d-83d3-4fdd46960870
+		summarizeBy: none
+		sourceColumn: month
+
+	column year_month
+		dataType: string
+		lineageTag: a9ea7b45-1877-5797-8b07-9f826bd66816
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column month_label
+		dataType: string
+		lineageTag: 9c63e6c2-18eb-5c63-8555-7d81c22e0d6b
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: year_month
+
+	column month_days
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8cef041d-8a35-527c-bbd5-2937a79c3c8f
+		summarizeBy: none
+		sourceColumn: month_days
+
+	column day_of_month
+		dataType: int64
+		formatString: #,0
+		lineageTag: ff5be8c4-4b81-5e93-bdb7-1e5544a75f43
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+	column iso_day_of_week
+		dataType: int64
+		formatString: #,0
+		lineageTag: e14b43c2-4b7d-5077-94c2-b6be78ef365e
+		summarizeBy: none
+		sourceColumn: iso_day_of_week
+
+	column day_name
+		dataType: string
+		lineageTag: 1fc13945-a6ad-5340-b6b7-b5db1e627265
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: iso_day_of_week
+
+	column iso_week_start
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: f89bff32-e85b-5fbf-a1f1-7be7eda537fb
+		summarizeBy: none
+		sourceColumn: iso_week_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column iso_week_end
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: e4b4abae-7a4e-5cfa-999c-8e514ec9481b
+		summarizeBy: none
+		sourceColumn: iso_week_end
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_complete_week
+		dataType: boolean
+		lineageTag: d80c4b53-996a-5c6c-b062-0edc91805a58
+		summarizeBy: none
+		sourceColumn: is_complete_week
+
+	column is_w67_window
+		dataType: boolean
+		lineageTag: 3d4110c0-4cc0-521c-a4d8-74b93f841787
+		summarizeBy: none
+		sourceColumn: is_w67_window
+
+	partition dim_session_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\dim_session_date.csv"), [Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"session_date_key", type date}, {"date_role", type text}, {"date_str", type text}, {"year", Int64.Type}, {"month", Int64.Type}, {"year_month", type text}, {"month_label", type text}, {"month_days", Int64.Type}, {"day_of_month", Int64.Type}, {"iso_day_of_week", Int64.Type}, {"day_name", type text}, {"iso_week_start", type date}, {"iso_week_end", type date}, {"is_complete_week", type logical}, {"is_w67_window", type logical}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"date_role", "date_str", "year_month", "month_label", "day_name"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

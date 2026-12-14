@@ -1,0 +1,40 @@
+table dim_basket_size
+	lineageTag: f849c0f3-a084-5257-9d16-8e6cd81d0b86
+
+	column basket_bucket_key
+		dataType: string
+		isKey
+		lineageTag: 2869493a-37be-5953-8eae-ed73a10fb5b5
+		summarizeBy: none
+		sourceColumn: basket_bucket_key
+
+	column basket_bucket_label
+		dataType: string
+		lineageTag: 968e668a-0706-5f56-aba5-9e0dc0a9bc61
+		summarizeBy: none
+		sourceColumn: basket_bucket_label
+		sortByColumn: sort_order
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a0682a59-a402-5a16-a589-aca70fda435a
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_basket_size = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\dim_basket_size.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"basket_bucket_key", type text}, {"basket_bucket_label", type text}, {"sort_order", Int64.Type}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"basket_bucket_key", "basket_bucket_label"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

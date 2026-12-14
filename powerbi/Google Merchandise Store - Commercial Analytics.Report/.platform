@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Google Merchandise Store - Commercial Analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f83fa77e-bd31-4c59-b98f-e1390a8c208c"
+  }
+}

@@ -1,0 +1,80 @@
+relationship 016c9c3c-1e67-5efd-8ba2-fd59c6cf49d6
+	fromColumn: fact_sessions.first_observed_session_date
+	toColumn: dim_session_date.session_date_key
+
+relationship 9511b24a-7dca-505a-bf63-03a39c0478a4
+	fromColumn: fact_orders.first_observed_session_date
+	toColumn: dim_session_date.session_date_key
+
+relationship 941c9d63-eb27-5333-ad62-ae94005dcb9d
+	fromColumn: fact_order_items.first_observed_session_date
+	toColumn: dim_session_date.session_date_key
+
+relationship 8be09c05-47c5-54fa-b240-5dbfe1be9c9d
+	fromColumn: fact_orders.order_date
+	toColumn: dim_order_date.order_date_key
+
+relationship 0351b1b2-133e-5b3b-a5c0-516948708912
+	fromColumn: fact_order_items.order_date
+	toColumn: dim_order_date.order_date_key
+
+relationship 3940ae6c-fc0e-5183-bcdb-9570e5ff340b
+	fromColumn: fact_cart_sessions_67d.first_observed_67d_date
+	toColumn: dim_cart_date_67d.cart_date_67d_key
+
+relationship 6b2c6ec2-d325-5c94-ad4a-fb5f4feaf14d
+	fromColumn: fact_sessions.device_key
+	toColumn: dim_device.device_key
+
+relationship ecb35c00-bcf9-552c-bcb4-42ec0899ad9d
+	fromColumn: fact_orders.device_key
+	toColumn: dim_device.device_key
+
+relationship cbc33ee3-6ac4-5c76-9ef6-75825f6707c7
+	fromColumn: fact_order_items.device_key
+	toColumn: dim_device.device_key
+
+relationship b80a2bce-1bbb-53bb-85a2-39a0b48871b4
+	fromColumn: fact_cart_sessions_67d.device_key
+	toColumn: dim_device.device_key
+
+relationship 83aab332-6b35-5ae1-925a-63bec3aefa52
+	fromColumn: dq_daily_purchase_coverage.device_key
+	toColumn: dim_device.device_key
+
+relationship 51ee9d8f-5ac1-5bf7-a8f1-2040200b368e
+	fromColumn: fact_sessions.visitor_type_key
+	toColumn: dim_visitor_type.visitor_type_key
+
+relationship 71bacb84-1632-5458-85c1-ce681a868236
+	fromColumn: fact_orders.visitor_type_key
+	toColumn: dim_visitor_type.visitor_type_key
+
+relationship 2314e07d-8a34-5b2c-ac62-ef528082017e
+	fromColumn: fact_order_items.visitor_type_key
+	toColumn: dim_visitor_type.visitor_type_key
+
+relationship 4898ab18-d740-5ba7-9dd2-af0c2e58d987
+	fromColumn: fact_cart_sessions_67d.visitor_type_key
+	toColumn: dim_visitor_type.visitor_type_key
+
+relationship 41d01cd6-be54-5dc3-9561-d13e81d7e1e5
+	fromColumn: dq_daily_purchase_coverage.visitor_type_key
+	toColumn: dim_visitor_type.visitor_type_key
+
+relationship 5f37b4c6-c026-59a8-bdf3-5df7909bb472
+	fromColumn: fact_orders.basket_bucket_key
+	toColumn: dim_basket_size.basket_bucket_key
+
+relationship 2b7c3349-978b-52b8-95db-d8075bf51ee1
+	fromColumn: fact_order_items.basket_bucket_key
+	toColumn: dim_basket_size.basket_bucket_key
+
+relationship 9cf42727-cc65-5d10-a6ed-ae76e7eefd21
+	fromColumn: fact_order_items.product_key
+	toColumn: dim_product.product_key
+
+relationship 58859161-addf-5627-8b10-d732bea83673
+	fromColumn: fact_order_items.recorded_category_key
+	toColumn: dim_recorded_category.recorded_category_key
+

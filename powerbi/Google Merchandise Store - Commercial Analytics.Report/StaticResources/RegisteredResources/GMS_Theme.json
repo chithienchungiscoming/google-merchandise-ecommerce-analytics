@@ -1,0 +1,34 @@
+{
+  "name": "GMS_Commercial_Theme",
+  "dataColors": [
+    "#1E90FF",
+    "#228B22",
+    "#FE2020",
+    "#87CEEB",
+    "#00FF00",
+    "#FF0000",
+    "#132F40",
+    "#E37400"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#132F40",
+  "tableAccent": "#1E90FF",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "color": "#132F40"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "color": "#132F40"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "color": "#132F40"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#5F6368"
+    }
+  }
+}

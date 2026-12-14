@@ -1,0 +1,124 @@
+table dq_daily_purchase_coverage
+	lineageTag: 189c8de0-44ef-517d-adc0-dd4b40591b87
+
+	column event_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 9f3cb1ed-80ea-552c-ba57-0ce4e3a8125b
+		summarizeBy: none
+		sourceColumn: event_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column event_date_str
+		dataType: string
+		isHidden
+		lineageTag: fc347cf0-d932-5634-8b14-28c3d746c173
+		summarizeBy: none
+		sourceColumn: event_date_str
+
+	column device_key
+		dataType: string
+		isHidden
+		lineageTag: 1355f0ea-3488-575c-8e27-fbef81fa8417
+		summarizeBy: none
+		sourceColumn: device_key
+
+	column visitor_type_key
+		dataType: string
+		isHidden
+		lineageTag: 2adb74b5-23bc-52cd-a2e4-d3414031deff
+		summarizeBy: none
+		sourceColumn: visitor_type_key
+
+	column raw_purchase_events
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4a13106e-dd1e-5173-b340-3c511e3491f1
+		summarizeBy: none
+		sourceColumn: raw_purchase_events
+
+	column identified_purchase_events
+		dataType: int64
+		formatString: #,0
+		lineageTag: 03818d80-e03c-5d84-823b-b0a7f4eb7c83
+		summarizeBy: none
+		sourceColumn: identified_purchase_events
+
+	column unidentified_purchase_events
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7379fe03-fb84-51f5-96df-4daa80f2ce43
+		summarizeBy: none
+		sourceColumn: unidentified_purchase_events
+
+	column string_id_purchase_events
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8d961f80-89e8-5e2d-b04a-314c8ab75e36
+		summarizeBy: none
+		sourceColumn: string_id_purchase_events
+
+	column int64_id_purchase_events
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5c8b9384-ede3-5a0c-b401-22dbe6cd37fa
+		summarizeBy: none
+		sourceColumn: int64_id_purchase_events
+
+	column raw_event_revenue_usd
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: a875b93f-30c2-5774-8173-4a167956c119
+		summarizeBy: none
+		sourceColumn: raw_event_revenue_usd
+
+	column identified_event_revenue_usd
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 32665984-9e90-562f-b465-97bdfe1a6099
+		summarizeBy: none
+		sourceColumn: identified_event_revenue_usd
+
+	column unidentified_event_revenue_usd
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 8efea28f-7a0a-5f8f-b50c-0a23a51a9283
+		summarizeBy: none
+		sourceColumn: unidentified_event_revenue_usd
+
+	column date_role
+		dataType: string
+		lineageTag: 4bf48a66-cc62-542c-bc5e-1c0ccaef2329
+		summarizeBy: none
+		sourceColumn: date_role
+
+	column governance_version
+		dataType: string
+		isHidden
+		lineageTag: b449491c-957d-5bd7-b9c7-0762ffd356ad
+		summarizeBy: none
+		sourceColumn: governance_version
+
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: cfcb8507-dbe0-55b0-b415-4dadc595278c
+		summarizeBy: none
+		sourceColumn: run_id
+
+	partition dq_daily_purchase_coverage = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\dq_daily_purchase_coverage.csv"), [Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"event_date", type date}, {"event_date_str", type text}, {"device_key", type text}, {"visitor_type_key", type text}, {"raw_purchase_events", Int64.Type}, {"identified_purchase_events", Int64.Type}, {"unidentified_purchase_events", Int64.Type}, {"string_id_purchase_events", Int64.Type}, {"int64_id_purchase_events", Int64.Type}, {"raw_event_revenue_usd", Currency.Type}, {"identified_event_revenue_usd", Currency.Type}, {"unidentified_event_revenue_usd", Currency.Type}, {"date_role", type text}, {"governance_version", type text}, {"run_id", type text}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"event_date_str", "device_key", "visitor_type_key", "date_role", "governance_version", "run_id"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

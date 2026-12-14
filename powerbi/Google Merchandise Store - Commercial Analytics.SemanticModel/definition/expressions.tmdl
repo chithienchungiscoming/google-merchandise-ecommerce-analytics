@@ -1,0 +1,5 @@
+expression p_DataFolder = "YOUR_LOCAL_PATH_TO_PROCESSED_DATA" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: db6705a6-2c7b-5879-b267-c3977ee957d3
+
+	annotation PBI_ResultType = Text
+

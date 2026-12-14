@@ -1,0 +1,384 @@
+table fact_sessions
+	lineageTag: c23371a8-b290-5498-80b5-ff4d2fb5f182
+
+	column session_key
+		dataType: string
+		isHidden
+		lineageTag: 3ef9fe2f-29af-5bd2-b3a2-aafd89565a7a
+		summarizeBy: none
+		sourceColumn: session_key
+
+	column user_pseudo_id
+		dataType: string
+		lineageTag: 30ac652d-2c8e-5268-93ed-2eba95fdb281
+		summarizeBy: none
+		sourceColumn: user_pseudo_id
+
+	column ga_session_id
+		dataType: string
+		isHidden
+		lineageTag: 70329ead-8789-529d-9dc9-de3c5e24a652
+		summarizeBy: none
+		sourceColumn: ga_session_id
+
+	column ga_session_id_text
+		dataType: string
+		isHidden
+		lineageTag: ab798c01-f6d8-53dc-8fe8-ba232718f794
+		summarizeBy: none
+		sourceColumn: ga_session_id_text
+
+	column first_observed_session_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d26a6f00-2690-51f1-8d4d-832ba153cc7a
+		summarizeBy: none
+		sourceColumn: first_observed_session_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column first_observed_session_date_str
+		dataType: string
+		isHidden
+		lineageTag: 605f0588-b0b0-5493-ac2b-a8f650752697
+		summarizeBy: none
+		sourceColumn: first_observed_session_date_str
+
+	column session_min_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: abe716df-afdf-5615-9943-39b08d75a7e2
+		summarizeBy: none
+		sourceColumn: session_min_ts
+
+	column session_max_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 67b2f798-ab95-55c8-af10-b697eb3be6d3
+		summarizeBy: none
+		sourceColumn: session_max_ts
+
+	column session_min_ts_utc
+		dataType: dateTime
+		isHidden
+		lineageTag: 493993a0-ffc1-5b18-840c-1d21d25bfa92
+		summarizeBy: none
+		sourceColumn: session_min_ts_utc
+
+	column session_max_ts_utc
+		dataType: dateTime
+		isHidden
+		lineageTag: 7257e617-f112-54a7-b83a-9c87377de453
+		summarizeBy: none
+		sourceColumn: session_max_ts_utc
+
+	column event_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: f0b8b8d5-36d3-523a-a760-e307387dca69
+		summarizeBy: none
+		sourceColumn: event_count
+
+	column session_start_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: d570c71f-0c4e-560c-bc2a-3ccb52d0ec76
+		summarizeBy: none
+		sourceColumn: session_start_count
+
+	column has_session_start
+		dataType: boolean
+		lineageTag: 9711ed61-1d64-50f1-8715-9cc184adbc00
+		summarizeBy: none
+		sourceColumn: has_session_start
+
+	column has_single_session_start
+		dataType: boolean
+		lineageTag: be743eff-4672-5ee1-a77c-b448e43cd367
+		summarizeBy: none
+		sourceColumn: has_single_session_start
+
+	column has_multi_session_start
+		dataType: boolean
+		lineageTag: 0b027bcd-2a74-579f-acf7-4395d2cb37a1
+		summarizeBy: none
+		sourceColumn: has_multi_session_start
+
+	column is_cross_day
+		dataType: boolean
+		lineageTag: 0afbd030-3653-5178-a185-03044fb2aa24
+		summarizeBy: none
+		sourceColumn: is_cross_day
+
+	column touches_start_boundary
+		dataType: boolean
+		lineageTag: 429668ac-9134-5895-8cad-fe75a5639a45
+		summarizeBy: none
+		sourceColumn: touches_start_boundary
+
+	column touches_end_boundary
+		dataType: boolean
+		lineageTag: 6b7a2555-c6c9-59c7-9099-a9e9801064bb
+		summarizeBy: none
+		sourceColumn: touches_end_boundary
+
+	column device_key
+		dataType: string
+		isHidden
+		lineageTag: b34d96fc-e827-5a03-b783-b72890c809b2
+		summarizeBy: none
+		sourceColumn: device_key
+
+	column visitor_type_key
+		dataType: string
+		isHidden
+		lineageTag: 118b065c-83d5-5184-a745-bd425154ef2b
+		summarizeBy: none
+		sourceColumn: visitor_type_key
+
+	column session_number
+		dataType: int64
+		formatString: #,0
+		lineageTag: 67a0df7e-4e67-532f-a018-98248ce934c7
+		summarizeBy: none
+		sourceColumn: session_number
+
+	column has_view_item_list
+		dataType: boolean
+		lineageTag: 23f5babf-4758-520b-aa29-7bdbf2cdb82b
+		summarizeBy: none
+		sourceColumn: has_view_item_list
+
+	column has_select_item
+		dataType: boolean
+		lineageTag: dc60865d-ff8e-5ee8-a55f-b052777950b0
+		summarizeBy: none
+		sourceColumn: has_select_item
+
+	column has_view_item
+		dataType: boolean
+		lineageTag: 3b7dc972-a8b3-545e-800c-c07fae9e8c84
+		summarizeBy: none
+		sourceColumn: has_view_item
+
+	column has_add_to_cart
+		dataType: boolean
+		lineageTag: 7a7ba2e4-f5c9-57f4-b6f5-9026c6b0ce26
+		summarizeBy: none
+		sourceColumn: has_add_to_cart
+
+	column has_begin_checkout
+		dataType: boolean
+		lineageTag: c1b9fdcb-1bd4-564e-af31-d1a60c456b7d
+		summarizeBy: none
+		sourceColumn: has_begin_checkout
+
+	column has_add_shipping_info
+		dataType: boolean
+		lineageTag: 147ff970-1600-5d12-9e7f-b5aba98d1f76
+		summarizeBy: none
+		sourceColumn: has_add_shipping_info
+
+	column has_add_payment_info
+		dataType: boolean
+		lineageTag: 3793b527-f612-51ab-8162-fc9af8f46135
+		summarizeBy: none
+		sourceColumn: has_add_payment_info
+
+	column has_observed_purchase
+		dataType: boolean
+		lineageTag: e98cfb7e-4d07-5341-a292-38e0bc908713
+		summarizeBy: none
+		sourceColumn: has_observed_purchase
+
+	column observed_purchase_event_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 15e1c56b-8997-5f1a-bef3-99649a33ab44
+		summarizeBy: none
+		sourceColumn: observed_purchase_event_count
+
+	column unidentified_purchase_event_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 75fde427-e05e-5c7c-91ca-a5826fd067e9
+		summarizeBy: none
+		sourceColumn: unidentified_purchase_event_count
+
+	column has_identified_order
+		dataType: boolean
+		lineageTag: e2eb9c8b-a58d-516a-8ac3-91ca9baa5354
+		summarizeBy: none
+		sourceColumn: has_identified_order
+
+	column identified_order_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: ab7dd650-606b-5337-8c53-ab6df76b3e78
+		summarizeBy: none
+		sourceColumn: identified_order_count
+
+	column identified_order_revenue_usd
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: e5bd6d1d-0be3-59cf-9475-23836ff6c77a
+		summarizeBy: none
+		sourceColumn: identified_order_revenue_usd
+
+	column f3_step1_view
+		dataType: boolean
+		lineageTag: 187931f0-e36c-5f6a-9821-556e0e901944
+		summarizeBy: none
+		sourceColumn: f3_step1_view
+
+	column view_item_min_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 36cb756d-b3d8-5743-88f2-1be89c92cbc2
+		summarizeBy: none
+		sourceColumn: view_item_min_ts
+
+	column f3_nonstrict_step2_checkout
+		dataType: boolean
+		lineageTag: abc30adb-c655-59ee-8c60-0750c949fdca
+		summarizeBy: none
+		sourceColumn: f3_nonstrict_step2_checkout
+
+	column f3_nonstrict_checkout_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: c3b53d70-3593-5c51-8270-f039b7659db1
+		summarizeBy: none
+		sourceColumn: f3_nonstrict_checkout_ts
+
+	column f3_strict_step2_checkout
+		dataType: boolean
+		lineageTag: 5100d6b4-685b-53eb-9de5-79a26837c52c
+		summarizeBy: none
+		sourceColumn: f3_strict_step2_checkout
+
+	column f3_strict_checkout_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 6df7f6d4-4ff7-5b59-a3e8-a17315745c2f
+		summarizeBy: none
+		sourceColumn: f3_strict_checkout_ts
+
+	column f3_obs_nonstrict_complete
+		dataType: boolean
+		lineageTag: 6b53c2de-26db-5229-8a7e-42e0bffea0cf
+		summarizeBy: none
+		sourceColumn: f3_obs_nonstrict_complete
+
+	column f3_obs_nonstrict_purchase_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 083b4f02-2b21-5618-bc0f-5552e6675fd5
+		summarizeBy: none
+		sourceColumn: f3_obs_nonstrict_purchase_ts
+
+	column f3_obs_strict_complete
+		dataType: boolean
+		lineageTag: 4875fdea-80f7-5177-8203-172d02e8126b
+		summarizeBy: none
+		sourceColumn: f3_obs_strict_complete
+
+	column f3_obs_strict_purchase_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 6db37eba-e370-51cc-81a7-008cf976e90e
+		summarizeBy: none
+		sourceColumn: f3_obs_strict_purchase_ts
+
+	column f3_id_obs_nonstrict_complete
+		dataType: boolean
+		lineageTag: c295a328-bc9f-5a64-9673-52562bb019fa
+		summarizeBy: none
+		sourceColumn: f3_id_obs_nonstrict_complete
+
+	column f3_id_obs_nonstrict_purchase_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: cff37952-c707-5d2f-8f39-616a29d632d5
+		summarizeBy: none
+		sourceColumn: f3_id_obs_nonstrict_purchase_ts
+
+	column f3_id_obs_strict_complete
+		dataType: boolean
+		lineageTag: f08bfbd5-82af-5035-82e0-4e0cf3e7b0c6
+		summarizeBy: none
+		sourceColumn: f3_id_obs_strict_complete
+
+	column f3_id_obs_strict_purchase_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 8cdf1d79-a180-5dc0-a3f8-4c3a1148aae6
+		summarizeBy: none
+		sourceColumn: f3_id_obs_strict_purchase_ts
+
+	column f3_id_rep_nonstrict_complete
+		dataType: boolean
+		lineageTag: 3174e6b4-46aa-57cb-841f-b21624c1c6e9
+		summarizeBy: none
+		sourceColumn: f3_id_rep_nonstrict_complete
+
+	column f3_id_rep_nonstrict_purchase_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e1bfb236-cb52-5361-b896-03d9031fbf9f
+		summarizeBy: none
+		sourceColumn: f3_id_rep_nonstrict_purchase_ts
+
+	column f3_id_rep_strict_complete
+		dataType: boolean
+		lineageTag: e0b441c3-510b-5a3c-bce3-0ec2ae3ce31f
+		summarizeBy: none
+		sourceColumn: f3_id_rep_strict_complete
+
+	column f3_id_rep_strict_purchase_ts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0fb38a03-5160-5f38-aa73-1c3855e18b73
+		summarizeBy: none
+		sourceColumn: f3_id_rep_strict_purchase_ts
+
+	column governance_version
+		dataType: string
+		isHidden
+		lineageTag: c3e23f29-ef0e-528f-95c0-581f6ad1b197
+		summarizeBy: none
+		sourceColumn: governance_version
+
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: baa012a8-d291-5f4f-8d14-3e5548259c1d
+		summarizeBy: none
+		sourceColumn: run_id
+
+	partition fact_sessions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\fact_sessions.csv"), [Delimiter=",", Columns=54, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"session_key", type text}, {"user_pseudo_id", type text}, {"ga_session_id", type text}, {"ga_session_id_text", type text}, {"first_observed_session_date", type date}, {"first_observed_session_date_str", type text}, {"session_min_ts", Int64.Type}, {"session_max_ts", Int64.Type}, {"session_min_ts_utc", type datetime}, {"session_max_ts_utc", type datetime}, {"event_count", Int64.Type}, {"session_start_count", Int64.Type}, {"has_session_start", type logical}, {"has_single_session_start", type logical}, {"has_multi_session_start", type logical}, {"is_cross_day", type logical}, {"touches_start_boundary", type logical}, {"touches_end_boundary", type logical}, {"device_key", type text}, {"visitor_type_key", type text}, {"session_number", Int64.Type}, {"has_view_item_list", type logical}, {"has_select_item", type logical}, {"has_view_item", type logical}, {"has_add_to_cart", type logical}, {"has_begin_checkout", type logical}, {"has_add_shipping_info", type logical}, {"has_add_payment_info", type logical}, {"has_observed_purchase", type logical}, {"observed_purchase_event_count", Int64.Type}, {"unidentified_purchase_event_count", Int64.Type}, {"has_identified_order", type logical}, {"identified_order_count", Int64.Type}, {"identified_order_revenue_usd", Currency.Type}, {"f3_step1_view", type logical}, {"view_item_min_ts", Int64.Type}, {"f3_nonstrict_step2_checkout", type logical}, {"f3_nonstrict_checkout_ts", Int64.Type}, {"f3_strict_step2_checkout", type logical}, {"f3_strict_checkout_ts", Int64.Type}, {"f3_obs_nonstrict_complete", type logical}, {"f3_obs_nonstrict_purchase_ts", Int64.Type}, {"f3_obs_strict_complete", type logical}, {"f3_obs_strict_purchase_ts", Int64.Type}, {"f3_id_obs_nonstrict_complete", type logical}, {"f3_id_obs_nonstrict_purchase_ts", Int64.Type}, {"f3_id_obs_strict_complete", type logical}, {"f3_id_obs_strict_purchase_ts", Int64.Type}, {"f3_id_rep_nonstrict_complete", type logical}, {"f3_id_rep_nonstrict_purchase_ts", Int64.Type}, {"f3_id_rep_strict_complete", type logical}, {"f3_id_rep_strict_purchase_ts", Int64.Type}, {"governance_version", type text}, {"run_id", type text}}, "en-US"),
+				    #"Empty Strings to Null" = Table.ReplaceValue(#"Changed Type", "", null, Replacer.ReplaceValue, {"session_key", "user_pseudo_id", "ga_session_id", "ga_session_id_text", "first_observed_session_date_str", "device_key", "visitor_type_key", "governance_version", "run_id"})
+				in
+				    #"Empty Strings to Null"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

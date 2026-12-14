@@ -1,0 +1,50 @@
+table dim_compare_period_a
+	lineageTag: aa2764d6-3eea-5262-b584-08ab5744383a
+
+	column period_key
+		dataType: string
+		isKey
+		lineageTag: 1d7df679-a0a7-533a-8a96-23d642633233
+		summarizeBy: none
+		sourceColumn: period_key
+
+	column period_label
+		dataType: string
+		lineageTag: 83433e53-55a6-5acd-bc73-9edf6ed29efb
+		summarizeBy: none
+		sourceColumn: period_label
+		sortByColumn: sort_key
+
+	column period_type
+		dataType: string
+		lineageTag: 0ea92bf7-24ce-50d6-8973-4f4fdabb5b3b
+		summarizeBy: none
+		sourceColumn: period_type
+
+	column sort_key
+		dataType: string
+		isHidden
+		lineageTag: 2a06fc01-04a4-51b4-8174-ec8ef58dc8a5
+		summarizeBy: none
+		sourceColumn: sort_key
+
+	partition dim_compare_period_a = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(p_DataFolder & "\dim_session_date.csv"), [Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"session_date_key", type date}, {"year_month", type text}, {"month_label", type text}, {"iso_week_start", type date}, {"iso_week_end", type date}, {"is_complete_week", type logical}}, "en-US"),
+				    Months = Table.Distinct(Table.SelectColumns(#"Changed Type", {"year_month", "month_label"})),
+				    MonthsTyped = Table.AddColumn(Table.RenameColumns(Months, {{"year_month", "period_key"}, {"month_label", "period_label"}}), "period_type", each "Month", type text),
+				    MonthsSort = Table.AddColumn(MonthsTyped, "sort_key", each [period_key], type text),
+				    CompleteWeekRows = Table.SelectRows(#"Changed Type", each [is_complete_week] = true),
+				    Weeks = Table.Distinct(Table.SelectColumns(CompleteWeekRows, {"iso_week_start", "iso_week_end"})),
+				    WeeksKey = Table.AddColumn(Weeks, "period_key", each Date.ToText([iso_week_start], "yyyy-MM-dd"), type text),
+				    WeeksLabel = Table.AddColumn(WeeksKey, "period_label", each Date.ToText([iso_week_start], "yyyy-MM-dd") & " to " & Date.ToText([iso_week_end], "yyyy-MM-dd"), type text),
+				    WeeksType = Table.AddColumn(WeeksLabel, "period_type", each "Complete Week", type text),
+				    WeeksSort = Table.AddColumn(Table.SelectColumns(WeeksType, {"period_key", "period_label", "period_type"}), "sort_key", each [period_key], type text),
+				    Combined = Table.Combine({MonthsSort, WeeksSort})
+				in
+				    Combined
+
