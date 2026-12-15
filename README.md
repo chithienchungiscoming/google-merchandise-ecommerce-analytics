@@ -33,7 +33,8 @@ An end-to-end commercial analytics solution built on the **Google Analytics 4 (G
 
 Raw nested GA4 event tables (`bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`) were extracted, validated, and modeled in **BigQuery SQL** into a **Fact Constellation** schema and imported into a **Power BI Project (PBIP / TMDL)** semantic model.
 
-```GA4 BigQuery Public Dataset (events_*, 92 Days)
+```text
+GA4 BigQuery Public Dataset (events_*, 92 Days)
    │
    ▼
 BigQuery SQL Modeling (Staging · Canonical Orders · Sessions)
